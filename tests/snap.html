@@ -1,0 +1,30 @@
+<!doctype html>
+<style>
+  :root { --qs-px: 3px }
+  #board { position: absolute; left: 50%; top: 11px; width: 101px; translate: 1px 0; transform: translateX(-50%) }
+  span { margin-left: 5px }
+</style>
+<div id="board" data-qs-snap><span data-qs-snap>Inline</span></div>
+<pre id="result">Pending</pre>
+<script type="module">
+  import { qsSnap } from "../package/snap.js";
+  const board = document.querySelector("#board");
+  const inline = board.firstElementChild;
+  const before = board.getBoundingClientRect();
+  const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const stop = qsSnap();
+  await settle();
+  for (const unit of [3, 2]) {
+    document.documentElement.style.setProperty("--qs-px", unit + "px");
+    await settle();
+    for (const el of [board, inline]) {
+      const { left, top } = el.getBoundingClientRect();
+      if (left % unit || top % unit) throw Error(`Off grid: ${left}, ${top}`);
+    }
+  }
+  stop();
+  const after = board.getBoundingClientRect();
+  if (before.left !== after.left || before.top !== after.top || getComputedStyle(inline).position !== "static")
+    throw Error("Cleanup failed");
+  document.querySelector("#result").textContent = "Passed";
+</script>

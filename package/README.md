@@ -181,6 +181,59 @@ arbitrary values such as `w-[calc(var(--qs-px)*14)]`.
 Keep `--container-*` as static rem. Derived values break Tailwind
 `@md:` / `@min-md:` container queries.
 
+### Round responsive sizes
+
+For a centered sprite, give the cell and sprite the same parity in source
+pixels. A 9-pixel sprite needs an odd cell width so both margins land on
+whole pixels.
+
+```css
+.game {
+  --cell-raw: clamp(62px, 7vh, 70px);
+  --cell: var(--cell-raw);
+  grid-auto-columns: var(--cell);
+}
+
+@supports (width: round(down, 5px, 2px)) {
+  .game {
+    --cell: calc(
+      round(down, var(--cell-raw) - var(--qs-px), 2 * var(--qs-px)) +
+      var(--qs-px)
+    );
+  }
+}
+```
+
+Rounding down can take the cell below the clamp minimum. For any whole
+pixel count, use `round(down, var(--cell-raw), var(--qs-px))`. For even
+counts, double the step.
+
+### Snap centered boxes
+
+Mark the outermost centered board, dialog or row with `data-qs-snap`.
+Children at whole-pixel offsets follow it. Mark nested elements only if
+they center independently.
+
+```html
+<div class="game" data-qs-snap>...</div>
+```
+
+```js
+import { qsSnap } from "quanta-strike/snap.js";
+
+const stop = qsSnap();
+```
+
+Call once after the body exists. Call `stop()` on teardown to remove the
+offsets and listeners. Pass `{ attr: "data-snap", offsetY: 1 }` to change
+the marker and shift snapped boxes down one CSS pixel.
+
+The helper measures the page's `--qs-px` from the viewport origin. It
+updates on resize, scroll, DOM edits, class or style changes and font loads.
+It adds a translation to centered boxes and uses relative offsets for inline
+text. Use unscaled, unrotated parents. Snapping aligns the box. Glyph
+placement inside the line still depends on font metrics.
+
 ## Mono
 
 Add `.qs-mono` to a subtree. Every strike under it switches to mono. Sizes stay
@@ -239,6 +292,7 @@ instead.
 - `quanta-strike/mono.css`: mono faces only
 - `quanta-strike/base-12.css`: Tailwind happy path (fonts, grid, zoom, theme)
 - `quanta-strike/base-12-mono.css`: same, mono
+- `quanta-strike/snap.js`: optional viewport snapping
 - `quanta-strike/grid.css`: pixel unit, border/ring/divide snaps
 - `quanta-strike/16.css` / `16-mono.css`: one strike
 - `--font-strike-16` / `--font-strike-16-mono`: hand-rolled CSS
