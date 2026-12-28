@@ -33,6 +33,7 @@
     "./mono.css": "./mono.css",
     "./utilities.css": "./utilities.css",
     "./utilities-mono.css": "./utilities-mono.css",
+    "./snap.js": "./snap.js",
     "./grid.css": "./grid.css",
     "./base-6.css": "./base-6.css",
     "./base-6-mono.css": "./base-6-mono.css",
@@ -72,6 +73,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "snap.js",
     "*.css",
     "scale/",
     "fonts/",

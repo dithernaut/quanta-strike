@@ -1,0 +1,42 @@
+<!doctype html>
+<style>
+  :root { --qs-px: 3px }
+  #board { position: absolute; left: 50%; top: 11px; width: 101px; translate: 1px 0; transform: translateX(-50%) }
+  span { margin-left: 5px; position: relative; left: 0.5px; top: 1px }
+  b { margin-left: 1.5px }
+</style>
+<div id="board" data-qs-snap><span data-qs-snap><b data-qs-snap>Inline</b></span></div>
+<pre id="result">Pending</pre>
+<script type="module">
+  import { qsSnap } from "../package/snap.js";
+  const board = document.querySelector("#board");
+  const inline = board.firstElementChild;
+  const child = inline.firstElementChild;
+  const before = new Map([board, inline, child].map(el => [el, el.getBoundingClientRect()]));
+  const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const stop = qsSnap({ offsetY: 1 });
+  await settle();
+  const original = board.getAnimations()[0];
+  window.dispatchEvent(new Event("resize"));
+  await settle();
+  if (!original || board.getAnimations()[0] !== original) throw Error("Rewrote unchanged offset");
+
+  for (const [unit, marked] of [[3, true], [2, true], [2, false], [3, true]]) {
+    board.toggleAttribute("data-qs-snap", marked);
+    document.documentElement.style.setProperty("--qs-px", unit + "px");
+    await settle();
+    for (const el of document.querySelectorAll("[data-qs-snap]")) {
+      const { left, top } = el.getBoundingClientRect();
+      const raw = before.get(el);
+      if (left !== Math.round(raw.left / unit) * unit || top !== Math.round(raw.top / unit) * unit + 1)
+        throw Error(`Wrong target for ${el.tagName}: ${left}, ${top}`);
+    }
+  }
+  stop();
+  for (const [el, raw] of before) {
+    const after = el.getBoundingClientRect();
+    if (raw.left !== after.left || raw.top !== after.top || el.getAnimations().length)
+      throw Error(`Cleanup failed for ${el.tagName}`);
+  }
+  document.querySelector("#result").textContent = "Passed";
+</script>

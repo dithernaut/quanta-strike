@@ -1,5 +1,4 @@
-# Everything here comes from ../build-package.sh. Only package.json and
-# README.md are source.
+# Generated package files
 fonts/
 scale/
 theme/

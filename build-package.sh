@@ -2,9 +2,7 @@
 #
 # build-package.sh — assemble the npm package from a finished build.
 #
-# The package ships fonts and CSS. Nothing else. No JavaScript, no build step for
-# the consumer. It copies the WOFF2 files into package/fonts/, generates the CSS
-# that points at them, and copies the licence, which the OFL requires.
+# snap.js ships as source alongside the generated fonts and CSS.
 #
 # Run ./build.sh first. This script only moves finished files around.
 #
