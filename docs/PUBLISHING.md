@@ -127,8 +127,7 @@ Raspberry Pi / Linux framebuffer users:
 ./release.sh
 ```
 
-Ship the default Lat15 `console-charset.json` for that asset. Leave personal
-`console-charset-*.json` variants out of the release. Anyone can build PSF from
+Anyone can build PSF from
 a clone with `./build.sh --psf`.
 
 Create the release on GitHub, point it at the tag, and attach the zip(s). Name
