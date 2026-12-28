@@ -1,7 +1,7 @@
 # Publishing
 
 Two things ship: the fonts, as a GitHub release, and the npm package. They share one
-version number. Build once, then publish both from that build.
+version number. Build once, publish both, then update the Homebrew tap.
 
 Nothing here runs automatically. Every publish step is yours to run.
 
@@ -147,7 +147,42 @@ Then publish.
 cd package && npm publish
 ```
 
-## 7. Check what you shipped
+## 7. Update the Homebrew tap
+
+Once both ZIPs are live on GitHub, edit the two casks in
+[dithernaut/homebrew-tap](https://github.com/dithernaut/homebrew-tap). Set each `version` to the number in `VERSION`
+without the `v` prefix. Set each `sha256` to the matching checksum printed
+by `./release.sh`.
+
+| Cask in the tap                     | GitHub release asset     |
+| ----------------------------------- | ------------------------ |
+| `Casks/quanta-strike-fonts.rb`      | `quanta-strike.zip`      |
+| `Casks/quanta-strike-fonts-nerd.rb` | `quanta-strike-nerd.zip` |
+
+`./release.sh` outputs the sha. To check again, run:
+
+```bash
+shasum -a 256 dist/quanta-strike.zip dist/quanta-strike-nerd.zip
+```
+
+The URLs already include the version variable. If strikes, weights or paths
+changed, update the `font` entries to match the TTF paths in each ZIP.
+The console PSF archive has no cask.
+
+Publish both cask changes together on the tap’s default branch.
+`livecheck` detects releases but leaves the cask files unchanged.
+
+## 8. Check what you shipped
+
+Refresh the tap and fetch both archives to verify the URLs and checksums.
+
+```bash
+brew update
+brew fetch --cask dithernaut/tap/quanta-strike-fonts
+brew fetch --cask dithernaut/tap/quanta-strike-fonts-nerd
+```
+
+Check the npm version.
 
 ```bash
 npm view quanta-strike version
@@ -171,7 +206,8 @@ git add VERSION package/package.json
 git commit -m "Release $(cat VERSION)"
 git tag v$(cat VERSION) && git push && git push --tags
 ./release.sh                    # 5. create separate standard, Nerd and optional PSF assets
-cd package && npm publish      # 6. send the package
+(cd package && npm publish)    # 6. send the package
+# 7. Update both casks in ../homebrew-tap with VERSION and the ZIP checksums.
 ```
 
 ## Checklist
@@ -187,3 +223,5 @@ Every release:
 - [ ] `cd package && npm pack --dry-run`, read the list
 - [ ] `npm publish`
 - [ ] `npm view quanta-strike version` shows the new number
+- [ ] Update and publish both Homebrew casks with the matching ZIP checksums
+- [ ] Run `brew update` and fetch both casks as shown above
