@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 anchor-em.py — anchor each strike's em to N x 128 (pixel-perfect) and set the
-line metrics to the full ink extent, so accents drawn ABOVE the em never clip.
+line metrics to cover all ink and keep the baseline on the grid at line-height: 1.
 
 Use this when you draw a strike on a slightly TALLER canvas (e.g. 17 rows for
 the 16) so the accents get real room: the extra row(s) hang above the em.
@@ -10,7 +10,7 @@ the 16) so the accents get real room: the extra row(s) hang above the em.
   em      = N * 128                     -> pixel-perfect: 1px at font-size N
   descent = measured descender depth (snapped up to a whole pixel)
   ascent  = N*128 - descent             -> em top; accents above it overshoot
-  win / typo / hhea = full ink extent   -> tight line spacing, no clipping
+  win / typo / hhea = full ink extent plus one row above if needed for alignment
   use_typo_metrics = True
   underline / strikeout = whole pixels  -> see decorate()
   glyph outlines untouched              -> 1 pixel stays 128 units
@@ -177,6 +177,11 @@ def anchor(path, N, ink_top, ink_bot):
     # full ink extent -> line metrics (clip safety + line spacing)
     line_asc = max(int(round(ink_top)), ascent)   # covers accent overshoot
     line_desc = max(int(math.ceil(max(0, -ink_bot))), descent)
+    overshoot = line_asc - ascent
+
+    # At line-height: 1, each half of the excess height must span whole pixels.
+    if (line_asc + line_desc - new_em) % (2 * PIXEL):
+        line_asc += PIXEL
 
     f.os2_winascent = line_asc
     f.os2_windescent = line_desc
@@ -197,7 +202,6 @@ def anchor(path, N, ink_top, ink_bot):
 
     f.generate(path, flags=('opentype', 'PfEd-comments', 'no-FFTM-table'))
 
-    overshoot = max(0, line_asc - ascent)
     f.close()
 
     print(f"  {os.path.basename(path):34s} N={N:2d}  em {old_em}->{new_em}  "
@@ -215,7 +219,7 @@ def main():
     if not fonts:
         sys.exit(f"{RED}no .ttf files found in {d}{NC}")
 
-    print("anchor-em: em = N*128 (pixel-perfect), line metrics = full ink extent")
+    print("anchor-em: em = N*128 (pixel-perfect), grid-aligned line metrics")
 
     # Measure first, then anchor — because every weight of a strike has to come
     # out with the SAME metrics. Bold usually has taller accents and deeper
