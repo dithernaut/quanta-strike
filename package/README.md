@@ -231,7 +231,10 @@ the marker and shift snapped boxes down one CSS pixel.
 The helper measures the page's `--qs-px` from the viewport origin. It
 updates on resize, scroll, DOM edits, class or style changes and font loads.
 It adds a translation to centered boxes and uses relative offsets for inline
-text. Use unscaled, unrotated parents. Snapping aligns the box. Glyph
+text. It measures all marked boxes before applying changes. Nested boxes
+inherit their parents’ movement, so only the remaining offset applies.
+Use unscaled, unrotated parents and keep fixed overlays outside snapped
+containers. Snapping aligns the box. Glyph
 placement inside the line still depends on font metrics.
 
 ## Mono
